@@ -39,7 +39,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
-                    Color(0xff5B4BFF),
+                    Color(0xff044580),
                     Color(0xff6A5CFF),
                   ],
                 ),
@@ -126,7 +126,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff5B4BFF),
+                  backgroundColor: const Color(0xff044580),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -161,17 +161,17 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xffEEEAFE) : Colors.white,
+          color: selected ? const Color(0xffE3EEF9) : Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: selected
-                ? const Color(0xff5B4BFF)
+                ? const Color(0xff044580)
                 : Colors.transparent,
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: const Color(0xff5B4BFF)),
+            Icon(icon, color: const Color(0xff044580)),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -181,7 +181,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
             ),
             if (selected)
               const Icon(Icons.check_circle,
-                  color: Color(0xff5B4BFF)),
+                  color: Color(0xff044580)),
           ],
         ),
       ),

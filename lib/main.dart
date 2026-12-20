@@ -46,7 +46,7 @@ class _MyAppState extends State<MyApp> {
           // ── Light theme ──────────────────────────────────────────────
           theme: ThemeData(
             brightness: Brightness.light,
-            colorSchemeSeed: const Color(0xff5B4BFF),
+            colorSchemeSeed: const Color(0xff044580),
             scaffoldBackgroundColor: const Color(0xffF8F9FF),
             cardColor: Colors.white,
             appBarTheme: const AppBarTheme(
@@ -61,7 +61,7 @@ class _MyAppState extends State<MyApp> {
             ),
             bottomNavigationBarTheme: const BottomNavigationBarThemeData(
               backgroundColor: Colors.white,
-              selectedItemColor: Color(0xff5B4BFF),
+              selectedItemColor: Color(0xff044580),
               unselectedItemColor: Colors.grey,
             ),
             inputDecorationTheme: InputDecorationTheme(
@@ -74,8 +74,8 @@ class _MyAppState extends State<MyApp> {
             ),
             switchTheme: SwitchThemeData(
               trackColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? const Color(0xff5B4BFF)
+                    (states) => states.contains(WidgetState.selected)
+                    ? const Color(0xff044580)
                     : Colors.grey.shade300,
               ),
             ),
@@ -84,7 +84,7 @@ class _MyAppState extends State<MyApp> {
           // ── Dark theme ───────────────────────────────────────────────
           darkTheme: ThemeData(
             brightness: Brightness.dark,
-            colorSchemeSeed: const Color(0xff5B4BFF),
+            colorSchemeSeed: const Color(0xff044580),
             scaffoldBackgroundColor: const Color(0xff121212),
             cardColor: const Color(0xff1E1E1E),
             dividerColor: Colors.white12,
@@ -108,7 +108,7 @@ class _MyAppState extends State<MyApp> {
             ),
             bottomNavigationBarTheme: const BottomNavigationBarThemeData(
               backgroundColor: Color(0xff1A1A1A),
-              selectedItemColor: Color(0xff9B8FFF),
+              selectedItemColor: Color(0xff4F8FD8),
               unselectedItemColor: Colors.grey,
             ),
             inputDecorationTheme: InputDecorationTheme(
@@ -122,8 +122,8 @@ class _MyAppState extends State<MyApp> {
             ),
             switchTheme: SwitchThemeData(
               trackColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? const Color(0xff9B8FFF)
+                    (states) => states.contains(WidgetState.selected)
+                    ? const Color(0xff4F8FD8)
                     : Colors.white24,
               ),
             ),

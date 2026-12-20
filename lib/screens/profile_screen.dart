@@ -136,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             const SizedBox(height: 12),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined,
-                  color: Color(0xff5B4BFF)),
+                  color: Color(0xff044580)),
               title: const Text("Choose from Gallery"),
               onTap: () {
                 Navigator.pop(context);
@@ -145,7 +145,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined,
-                  color: Color(0xff5B4BFF)),
+                  color: Color(0xff044580)),
               title: const Text("Take a Photo"),
               onTap: () {
                 Navigator.pop(context);
@@ -198,7 +198,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   Container(
                     padding: const EdgeInsets.all(5),
                     decoration: const BoxDecoration(
-                      color: Color(0xff5B4BFF),
+                      color: Color(0xff044580),
                       shape: BoxShape.circle,
                     ),
                     child: _isUploading
@@ -314,14 +314,14 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (_pickedImageBytes != null) {
       return CircleAvatar(
         radius: 45,
-        backgroundColor: const Color(0xffEEEAFE),
+        backgroundColor: const Color(0xffE3EEF9),
         backgroundImage: MemoryImage(_pickedImageBytes!),
       );
     }
     return const CircleAvatar(
       radius: 45,
-      backgroundColor: Color(0xffEEEAFE),
-      child: Icon(Icons.person, size: 50, color: Color(0xff5B4BFF)),
+      backgroundColor: Color(0xffE3EEF9),
+      child: Icon(Icons.person, size: 50, color: Color(0xff044580)),
     );
   }
 
@@ -339,7 +339,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       ),
       child: ListTile(
         onTap: onTap,
-        leading: Icon(icon, color: const Color(0xff5B4BFF)),
+        leading: Icon(icon, color: const Color(0xff044580)),
         title: Text(title),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       ),
@@ -356,7 +356,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       ),
       child: Row(
         children: [
-          const Icon(Icons.currency_rupee, color: Color(0xff5B4BFF)),
+          const Icon(Icons.currency_rupee, color: Color(0xff044580)),
           const SizedBox(width: 15),
           const Expanded(
             child: Text("Currency", style: TextStyle(fontSize: 16)),
@@ -403,7 +403,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       ),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xff5B4BFF)),
+          Icon(icon, color: const Color(0xff044580)),
           const SizedBox(width: 15),
           Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
           Switch(value: value, onChanged: onChanged),

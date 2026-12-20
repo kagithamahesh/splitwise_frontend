@@ -8,7 +8,6 @@ import '../config/api.dart';
 import 'invite_people_screen.dart';
 
 class AddMemberScreen extends StatefulWidget {
-
   final int groupId;
   final List members;
 
@@ -19,8 +18,7 @@ class AddMemberScreen extends StatefulWidget {
   });
 
   @override
-  State<AddMemberScreen> createState() =>
-      _AddMemberScreenState();
+  State<AddMemberScreen> createState() => _AddMemberScreenState();
 }
 
 class _AddMemberScreenState
@@ -41,9 +39,7 @@ class _AddMemberScreenState
   @override
   void initState() {
     super.initState();
-    groupMemberIds = widget.members
-        .map<int>((e) => e["id"] as int)
-        .toList();
+    groupMemberIds = widget.members.map<int>((e) => e["id"] as int).toList();
 
     fetchUsers();
     _fetchInviteLink();
@@ -92,26 +88,35 @@ class _AddMemberScreenState
   Future<void> fetchUsers() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-
       String? token = prefs.getString("token");
 
       final response = await http.get(
-        Uri.parse("${ApiConfig.baseUrl}/users"),
+        Uri.parse("${ApiConfig.baseUrl}/users/search?q="),
         headers: {
           "Authorization": "Bearer $token",
         },
       );
 
+      debugPrint("USERS STATUS: ${response.statusCode}");
+      debugPrint("USERS: ${response.body}");
+
       if (response.statusCode == 200) {
-        allUsers = jsonDecode(response.body);
+        final List found = jsonDecode(response.body)["users"] ?? [];
+        final Map<int, dynamic> usersById = {};
 
-        setState(() {
-          filteredUsers = allUsers.where((user) {
-            return !groupMemberIds.contains(user["id"]);
-          }).toList();
+        // Include current members so they always get a Remove button
+        for (final user in [...widget.members, ...found]) {
+          final int id = user["id"] ?? user["user_id"];
+          usersById[id] = {
+            "id": id,
+            "name": user["name"] ?? "",
+            "email": user["email"] ?? "",
+          };
+        }
 
-          isLoading = false;
-        });
+        allUsers = usersById.values.toList();
+        isLoading = false;
+        filterUsers();
       } else {
         setState(() {
           isLoading = false;
@@ -127,159 +132,132 @@ class _AddMemberScreenState
   }
 
   void filterUsers() {
-    final query = searchController.text.toLowerCase();
+    final query = searchController.text.trim().toLowerCase();
 
     setState(() {
       filteredUsers = allUsers.where((user) {
+        final name = user["name"].toString().toLowerCase();
+        final email = user["email"].toString().toLowerCase();
 
-        if (groupMemberIds.contains(user["id"])) {
-          return false;
-        }
-
-        final name = user["name"]
-            .toString()
-            .toLowerCase();
-
-        final email = user["email"]
-            .toString()
-            .toLowerCase();
-
-        return name.contains(query) ||
-            email.contains(query);
-
+        return name.contains(query) || email.contains(query);
       }).toList();
     });
   }
 
   /// ADD MEMBER API
-  Future<void> addMember(
-      int userId,
-      ) async {
-
+  Future<void> addMember(int userId) async {
     try {
-
-      final prefs =
-      await SharedPreferences.getInstance();
-
-      String? token =
-      prefs.getString("token");
+      final prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString("token");
 
       final response = await http.post(
-
         Uri.parse(
           "${ApiConfig.baseUrl}/groups/${widget.groupId}/members",
         ),
-
         headers: {
-
-          "Content-Type":
-          "application/json",
-
-          "Authorization":
-          "Bearer $token",
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
         },
-
         body: jsonEncode({
           "user_id": userId,
         }),
       );
 
-      if (response.statusCode == 200 ||
-          response.statusCode == 201) {
-
+      if (response.statusCode == 200 || response.statusCode == 201) {
         if (!mounted) return;
         setState(() {
           groupMemberIds.add(userId);
-          filteredUsers.removeWhere(
-            (user) => user["id"] == userId,
-          );
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Member added successfully"),
-          ),
-        );
+        showMessage("Member added successfully");
       } else {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Failed to add member"),
-          ),
-        );
+        debugPrint("ADD FAILED: ${response.statusCode} ${response.body}");
+        showMessage("Failed to add member");
       }
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Something went wrong"),
-        ),
-      );
+      showMessage("Something went wrong");
       debugPrint(e.toString());
     }
   }
+
+  /// REMOVE MEMBER API
+  Future<void> removeMember(int userId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? token = prefs.getString("token");
+
+      final response = await http.delete(
+        Uri.parse(
+          "${ApiConfig.baseUrl}/groups/${widget.groupId}/members/$userId",
+        ),
+        headers: {
+          "Authorization": "Bearer $token",
+        },
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        if (!mounted) return;
+        setState(() {
+          groupMemberIds.remove(userId);
+        });
+        showMessage("Member removed successfully");
+      } else {
+        debugPrint("REMOVE FAILED: ${response.statusCode} ${response.body}");
+        showMessage("Failed to remove member");
+      }
+    } catch (e) {
+      showMessage("Something went wrong");
+      debugPrint(e.toString());
+    }
+  }
+
+  void showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   @override
   void dispose() {
     searchController.removeListener(filterUsers);
     searchController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
-
     if (isLoading) {
-
       return const Scaffold(
         body: Center(
-          child:
-          CircularProgressIndicator(),
+          child: CircularProgressIndicator(),
         ),
       );
     }
 
     return Scaffold(
-
       backgroundColor: Colors.white,
-
       appBar: AppBar(
-
         backgroundColor: Colors.white,
-
         elevation: 0,
-
         centerTitle: true,
-
         leading: IconButton(
-
-          icon: const Icon(
-            Icons.arrow_back,
-            color: Colors.black,
-          ),
-
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
-
         title: const Text(
           "Add Member",
-
           style: TextStyle(
             color: Colors.black,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
-
       body: SingleChildScrollView(
-
-        padding:
-        const EdgeInsets.all(18),
-
+        padding: const EdgeInsets.all(18),
         child: Column(
-
-          crossAxisAlignment:
-          CrossAxisAlignment.start,
-
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
 
             /// ── INVITE LINK SECTION ──────────────────────────────
@@ -301,23 +279,23 @@ class _AddMemberScreenState
                 style: TextStyle(color: Colors.grey),
               )
             else ...[
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton.icon(
-                  onPressed: _openInviteScreen,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xff5B4BFF),
-                    side: const BorderSide(color: Color(0xff5B4BFF)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: OutlinedButton.icon(
+                    onPressed: _openInviteScreen,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xff044580),
+                      side: const BorderSide(color: Color(0xff044580)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
+                    icon: const Icon(Icons.share_outlined),
+                    label: const Text("Invite via Link"),
                   ),
-                  icon: const Icon(Icons.share_outlined),
-                  label: const Text("Invite via Link"),
                 ),
-              ),
-            ],
+              ],
 
             const SizedBox(height: 30),
 
@@ -327,30 +305,15 @@ class _AddMemberScreenState
 
             /// SEARCH
             TextField(
-
-              controller:
-              searchController,
-
+              controller: searchController,
               decoration: InputDecoration(
-
-                hintText:
-                "Search by name or email",
-
-                prefixIcon:
-                const Icon(Icons.search),
-
+                hintText: "Search by name or email",
+                prefixIcon: const Icon(Icons.search),
                 filled: true,
-
-                fillColor:
-                Colors.grey.shade100,
-
+                fillColor: Colors.grey.shade100,
                 border: OutlineInputBorder(
-
-                  borderRadius:
-                  BorderRadius.circular(14),
-
-                  borderSide:
-                  BorderSide.none,
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
                 ),
               ),
             ),
@@ -360,12 +323,7 @@ class _AddMemberScreenState
             /// TITLE
             const Text(
               "Suggested Users",
-
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight:
-                FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 20),
@@ -377,148 +335,78 @@ class _AddMemberScreenState
               child: Center(
                 child: Text(
                   "No users available",
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
                 ),
               ),
-            ): ListView.builder(
-
+            )
+                : ListView.builder(
               shrinkWrap: true,
-
-              physics:
-              const NeverScrollableScrollPhysics(),
-
+              physics: const NeverScrollableScrollPhysics(),
               itemCount: filteredUsers.length,
-
               itemBuilder: (context, index) {
-
-                final user =
-                filteredUsers[index];
-
-                return Padding(
-
-                  padding:
-                  const EdgeInsets.only(
-                    bottom: 18,
-                  ),
-
-                  child: Row(
-
-                    children: [
-
-                      /// AVATAR
-                      CircleAvatar(
-
-                        radius: 26,
-
-                        backgroundColor:
-                        Colors.deepPurple.shade100,
-
-                        child: Text(
-
-                          user['name'][0]
-                              .toUpperCase(),
-
-                          style:
-                          const TextStyle(
-                            fontWeight:
-                            FontWeight.bold,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 14),
-
-                      /// USER DETAILS
-                      Expanded(
-
-                        child: Column(
-
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
-
-                          children: [
-
-                            Text(
-
-                              user['name'],
-
-                              style:
-                              const TextStyle(
-                                fontSize: 16,
-                                fontWeight:
-                                FontWeight.w600,
-                              ),
-                            ),
-
-                            const SizedBox(
-                              height: 4,
-                            ),
-
-                            Text(
-
-                              user['email'],
-
-                              style:
-                              const TextStyle(
-                                color:
-                                Colors.grey,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      /// ADD BUTTON
-                      OutlinedButton.icon(
-
-                        onPressed: () {
-
-                          addMember(
-                            user['id'],
-                          );
-                        },
-
-                        style:
-                        OutlinedButton.styleFrom(
-
-                          foregroundColor:
-                          Colors.deepPurple,
-
-                          side:
-                          const BorderSide(
-                            color:
-                            Colors.deepPurple,
-                          ),
-
-                          shape:
-                          RoundedRectangleBorder(
-
-                            borderRadius:
-                            BorderRadius.circular(
-                              12,
-                            ),
-                          ),
-                        ),
-
-                        icon: const Icon(
-                          Icons.add,
-                          size: 18,
-                        ),
-
-                        label:
-                        const Text("Add"),
-                      ),
-                    ],
-                  ),
-                );
+                return buildUserRow(filteredUsers[index]);
               },
             ),
 
           ],
         ),
+      ),
+    );
+  }
+
+  /// ONE USER ROW WITH ADD / REMOVE BUTTON
+  Widget buildUserRow(dynamic user) {
+    final bool isMember = groupMemberIds.contains(user["id"]);
+    final Color color = isMember ? Colors.red : Colors.deepPurple;
+    final String name = user["name"];
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: Colors.deepPurple.shade100,
+            child: Text(
+              name.isEmpty ? "?" : name[0].toUpperCase(),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  user["email"],
+                  style: const TextStyle(color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+          OutlinedButton.icon(
+            onPressed: () {
+              isMember ? removeMember(user["id"]) : addMember(user["id"]);
+            },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: color,
+              side: BorderSide(color: color),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            icon: Icon(isMember ? Icons.remove : Icons.add, size: 18),
+            label: Text(isMember ? "Remove" : "Add"),
+          ),
+        ],
       ),
     );
   }

@@ -174,10 +174,10 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xffEEEAFE),
+                      color: const Color(0xffE3EEF9),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.link, color: Color(0xff5B4BFF)),
+                    child: const Icon(Icons.link, color: Color(0xff044580)),
                   ),
                   const SizedBox(width: 15),
                   const Expanded(
@@ -208,7 +208,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               child: ElevatedButton(
                 onPressed: isCreating ? null : createGroup,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff5B4BFF),
+                  backgroundColor: const Color(0xff044580),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),

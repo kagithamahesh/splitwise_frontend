@@ -112,7 +112,7 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xff5B4BFF), Color(0xff6A5CFF)],
+                          colors: [Color(0xff044580), Color(0xff6A5CFF)],
                         ),
                         borderRadius: BorderRadius.circular(24),
                       ),
@@ -216,8 +216,8 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: const Color(0xffEEEAFE),
-            child: Icon(icon, color: const Color(0xff5B4BFF)),
+            backgroundColor: const Color(0xffE3EEF9),
+            child: Icon(icon, color: const Color(0xff044580)),
           ),
           const SizedBox(width: 12),
           Expanded(child: Text(title)),
@@ -238,8 +238,8 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
       child: Row(
         children: [
           const CircleAvatar(
-            backgroundColor: Color(0xffEEEAFE),
-            child: Icon(Icons.person, color: Color(0xff5B4BFF)),
+            backgroundColor: Color(0xffE3EEF9),
+            child: Icon(Icons.person, color: Color(0xff044580)),
           ),
           const SizedBox(width: 12),
           Expanded(child: Text(name)),

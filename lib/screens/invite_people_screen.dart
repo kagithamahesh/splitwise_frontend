@@ -56,7 +56,7 @@ class InvitePeopleScreen extends StatelessWidget {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff5B4BFF),
+                  backgroundColor: const Color(0xff044580),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -80,8 +80,8 @@ class InvitePeopleScreen extends StatelessWidget {
                   );
                 },
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xff5B4BFF),
-                  side: const BorderSide(color: Color(0xff5B4BFF)),
+                  foregroundColor: const Color(0xff044580),
+                  side: const BorderSide(color: Color(0xff044580)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),

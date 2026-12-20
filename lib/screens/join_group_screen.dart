@@ -83,7 +83,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
               const Icon(
                 Icons.group_add_outlined,
                 size: 72,
-                color: Color(0xff5B4BFF),
+                color: Color(0xff044580),
               ),
               const SizedBox(height: 20),
               const Text(

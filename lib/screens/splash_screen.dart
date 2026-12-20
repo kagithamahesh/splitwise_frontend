@@ -54,9 +54,9 @@ class _SplashScreenState extends State<SplashScreen> {
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Color(0xff5B4BFF),
-              Color(0xff6A5CFF),
-              Color(0xff4834D4),
+              Color(0xff044580),
+              Color(0xff0A5CA8),
+              Color(0xff033566),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -66,7 +66,7 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
-              'assets/split.jpeg',
+              'assets/split.png',
               width: 130,
             ),
             const SizedBox(height: 20),

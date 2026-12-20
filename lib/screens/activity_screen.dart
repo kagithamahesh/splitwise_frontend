@@ -81,7 +81,7 @@ class _ActivityScreenState extends State<ActivityScreen>
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xff5B4BFF),
+        backgroundColor: const Color(0xff044580),
         onPressed: () {},
         child: const Icon(Icons.add, color: Colors.white),
       ),
@@ -155,7 +155,7 @@ class _ActivityScreenState extends State<ActivityScreen>
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             color: selected
-                ? const Color(0xff5B4BFF)
+                ? const Color(0xff044580)
                 : (isDark ? const Color(0xff2A2A2A) : Colors.white),
             borderRadius: BorderRadius.circular(30),
           ),

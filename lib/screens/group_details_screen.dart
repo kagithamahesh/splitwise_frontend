@@ -142,7 +142,7 @@ class _GroupDetailsScreenState
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   side: const BorderSide(
-                    color: Color(0xff5B4BFF),
+                    color: Color(0xff044580),
                   ),
 
                   shape: RoundedRectangleBorder(
@@ -189,7 +189,7 @@ class _GroupDetailsScreenState
 
                 style: ElevatedButton.styleFrom(
 
-                  backgroundColor: const Color(0xff5B4BFF),
+                  backgroundColor: const Color(0xff044580),
 
                   foregroundColor: Colors.white,
 
@@ -263,11 +263,11 @@ class _GroupDetailsScreenState
 
                 CircleAvatar(
                   radius: 40,
-                  backgroundColor: const Color(0xffEEEAFE),
+                  backgroundColor: const Color(0xffE3EEF9),
                   child: const Icon(
                     Icons.group,
                     size: 40,
-                    color: Color(0xff5B4BFF),
+                    color: Color(0xff044580),
                   ),
                 ),
 
@@ -537,8 +537,8 @@ class MemberTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
 
       leading: CircleAvatar(
-        backgroundColor: const Color(0xffEEEAFE),
-        child: const Icon(Icons.person, color: Color(0xff5B4BFF)),
+        backgroundColor: const Color(0xffE3EEF9),
+        child: const Icon(Icons.person, color: Color(0xff044580)),
       ),
 
       title: Text(

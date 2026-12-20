@@ -128,12 +128,12 @@ class _ChatScreenState extends State<ChatScreen> {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: const Color(0xffEEEAFE),
+                color: const Color(0xffE3EEF9),
                 borderRadius: BorderRadius.circular(19),
               ),
               child: const Icon(
                 Icons.smart_toy_outlined,
-                color: Color(0xff5B4BFF),
+                color: Color(0xff044580),
                 size: 20,
               ),
             ),
@@ -255,7 +255,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xff5B4BFF),
+                      color: const Color(0xff044580),
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: const Icon(
@@ -286,7 +286,7 @@ class _ChatScreenState extends State<ChatScreen> {
               padding: const EdgeInsets.symmetric(
                   horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xff5B4BFF),
+                color: const Color(0xff044580),
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(18),
                   topRight: Radius.circular(18),
@@ -304,9 +304,9 @@ class _ChatScreenState extends State<ChatScreen> {
           const SizedBox(width: 8),
           const CircleAvatar(
             radius: 16,
-            backgroundColor: Color(0xffEEEAFE),
+            backgroundColor: Color(0xffE3EEF9),
             child: Icon(Icons.person,
-                size: 18, color: Color(0xff5B4BFF)),
+                size: 18, color: Color(0xff044580)),
           ),
         ],
       ),
@@ -327,11 +327,11 @@ class _ChatScreenState extends State<ChatScreen> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: const Color(0xffEEEAFE),
+              color: const Color(0xffE3EEF9),
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Icon(Icons.smart_toy_outlined,
-                size: 18, color: Color(0xff5B4BFF)),
+                size: 18, color: Color(0xff044580)),
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -502,7 +502,7 @@ class _ChatScreenState extends State<ChatScreen> {
       style: const TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.bold,
-        color: Color(0xff5B4BFF),
+        color: Color(0xff044580),
         letterSpacing: 0.3,
       ),
     ),
@@ -625,11 +625,11 @@ class _ChatScreenState extends State<ChatScreen> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: const Color(0xffEEEAFE),
+              color: const Color(0xffE3EEF9),
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Icon(Icons.smart_toy_outlined,
-                size: 18, color: Color(0xff5B4BFF)),
+                size: 18, color: Color(0xff044580)),
           ),
           const SizedBox(width: 8),
           Container(

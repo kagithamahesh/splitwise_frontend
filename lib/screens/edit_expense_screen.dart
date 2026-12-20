@@ -297,7 +297,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                       height: 50,
                       decoration: BoxDecoration(
                         color: splitType == "equal"
-                            ? const Color(0xff5B4BFF)
+                            ? const Color(0xff044580)
                             : Colors.white,
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -331,7 +331,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                       height: 50,
                       decoration: BoxDecoration(
                         color: splitType == "exact"
-                            ? const Color(0xff5B4BFF)
+                            ? const Color(0xff044580)
                             : Colors.white,
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -377,11 +377,11 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                 child: Row(
                   children: [
                     CircleAvatar(
-                      backgroundColor: const Color(0xffEEEAFE),
+                      backgroundColor: const Color(0xffE3EEF9),
                       child: Text(
                         member["name"][0].toUpperCase(),
                         style: const TextStyle(
-                          color: Color(0xff5B4BFF),
+                          color: Color(0xff044580),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -395,7 +395,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                     ),
                     Checkbox(
                       value: selected,
-                      activeColor: const Color(0xff5B4BFF),
+                      activeColor: const Color(0xff044580),
                       onChanged: (value) {
                         setState(() {
                           if (value == true) {
@@ -492,7 +492,7 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                 onPressed: isLoading ? null : saveExpense,
 
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff5B4BFF),
+                  backgroundColor: const Color(0xff044580),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),

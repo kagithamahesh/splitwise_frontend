@@ -106,7 +106,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   height: 90,
                   width: 90,
                   decoration: BoxDecoration(
-                    color: const Color(0xff5B4BFF),
+                    color: const Color(0xff044580),
                     borderRadius: BorderRadius.circular(25),
                   ),
                   child: const Icon(
@@ -227,7 +227,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 child: ElevatedButton(
                   onPressed: isLoading ? null : signupUser,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xff5B4BFF),
+                    backgroundColor: const Color(0xff044580),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                     ),
@@ -264,7 +264,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     child: const Text(
                       "Login",
                       style: TextStyle(
-                        color: Color(0xff5B4BFF),
+                        color: Color(0xff044580),
                         fontWeight: FontWeight.bold,
                       ),
                     ),

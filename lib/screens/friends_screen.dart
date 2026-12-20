@@ -146,10 +146,10 @@ class _FriendsScreenState extends State<FriendsScreen>
         children: [
           CircleAvatar(
             radius: 24,
-            backgroundColor: const Color(0xffEEEAFE),
+            backgroundColor: const Color(0xffE3EEF9),
             child: Text(
               friend["name"][0] as String,
-              style: const TextStyle(color: Color(0xff5B4BFF), fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Color(0xff044580), fontWeight: FontWeight.bold),
             ),
           ),
 
