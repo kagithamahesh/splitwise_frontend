@@ -1,4 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:sample/config/api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ActivityScreen extends StatefulWidget {
   const ActivityScreen({super.key});
@@ -14,56 +19,49 @@ class _ActivityScreenState extends State<ActivityScreen>
 
   int selectedTab = 0; // 0 = All, 1 = You Owe, 2 = You Get
 
-  final List<Map<String, dynamic>> todayData = [
-    {
-      "title": "Dinner at BBQ Nation",
-      "subtitle": "Paid by Rahul",
-      "amount": "₹2,200",
-      "date": "Today",
-      "icon": Icons.restaurant,
-      "color": Colors.orange,
-      "type": "all"
-    },
-    {
-      "title": "Cafe Coffee Day",
-      "subtitle": "Paid by You",
-      "amount": "₹450",
-      "date": "16 May",
-      "icon": Icons.local_cafe,
-      "color": Colors.brown,
-      "type": "get"
-    },
-    {
-      "title": "Petrol",
-      "subtitle": "Paid by Amit",
-      "amount": "₹1,500",
-      "date": "15 May",
-      "icon": Icons.local_gas_station,
-      "color": Colors.blue,
-      "type": "owe"
-    },
+  bool isLoading = true;
+  List<Map<String, dynamic>> activities = [];
+
+  static const List<String> months = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ];
 
-  final List<Map<String, dynamic>> monthData = [
-    {
-      "title": "Grocery Shopping",
-      "subtitle": "Paid by Priya",
-      "amount": "₹2,540",
-      "date": "10 May",
-      "icon": Icons.shopping_cart,
-      "color": Colors.green,
-      "type": "get"
-    },
-    {
-      "title": "Movie Tickets",
-      "subtitle": "Paid by Neha",
-      "amount": "₹800",
-      "date": "8 May",
-      "icon": Icons.movie,
-      "color": Colors.purple,
-      "type": "owe"
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    fetchActivity();
+  }
+
+  Future<void> fetchActivity() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString("token") ?? "";
+
+      final response = await http.get(
+        Uri.parse("${ApiConfig.baseUrl}/activity"),
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        activities = List<Map<String, dynamic>>.from(
+          data["activities"] ?? [],
+        );
+      }
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
 
   List<Map<String, dynamic>> filterList(List<Map<String, dynamic>> data) {
     if (selectedTab == 0) return data;
@@ -71,11 +69,49 @@ class _ActivityScreenState extends State<ActivityScreen>
     return data.where((e) => e["type"] == "get").toList();
   }
 
+  String formatDate(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(date.year, date.month, date.day);
+
+    if (day == today) return "Today";
+    return "${date.day} ${months[date.month - 1]}";
+  }
+
+  String formatAmount(dynamic value) {
+    final amount = (value as num).toDouble();
+    if (amount == amount.truncateToDouble()) {
+      return "₹${amount.toStringAsFixed(0)}";
+    }
+    return "₹${amount.toStringAsFixed(2)}";
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context); // required by AutomaticKeepAliveClientMixin
-    final today = filterList(todayData);
-    final month = filterList(monthData);
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final weekStart = today.subtract(const Duration(days: 7));
+
+    final filtered = filterList(activities);
+
+    final List<Map<String, dynamic>> week = [];
+    final List<Map<String, dynamic>> month = [];
+    final List<Map<String, dynamic>> earlier = [];
+
+    for (final item in filtered) {
+      final date = DateTime.parse(item["created_at"] as String);
+
+      if (date.isAfter(weekStart)) {
+        week.add(item);
+      } else if (date.year == now.year && date.month == now.month) {
+        month.add(item);
+      } else {
+        earlier.add(item);
+      }
+    }
+
     final cardColor = Theme.of(context).cardColor;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -116,32 +152,56 @@ class _ActivityScreenState extends State<ActivityScreen>
               const SizedBox(height: 20),
 
               Expanded(
-                child: ListView(
-                  children: [
-                    if (today.isNotEmpty) ...[
-                      const Text(
-                        "This Week",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : RefreshIndicator(
+                  onRefresh: fetchActivity,
+                  child: filtered.isEmpty
+                      ? ListView(
+                    children: const [
+                      SizedBox(height: 80),
+                      Center(
+                        child: Text(
+                          "No activity yet",
+                          style: TextStyle(color: Colors.grey),
+                        ),
                       ),
-                      const SizedBox(height: 12),
-                      ...today.map((e) => activityTile(e, cardColor)),
-                      const SizedBox(height: 20),
                     ],
-                    if (month.isNotEmpty) ...[
-                      const Text(
-                        "This Month",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                      ),
-                      const SizedBox(height: 12),
-                      ...month.map((e) => activityTile(e, cardColor)),
+                  )
+                      : ListView(
+                    children: [
+                      if (week.isNotEmpty) ...[
+                        sectionTitle("This Week"),
+                        const SizedBox(height: 12),
+                        ...week.map((e) => activityTile(e, cardColor)),
+                        const SizedBox(height: 20),
+                      ],
+                      if (month.isNotEmpty) ...[
+                        sectionTitle("This Month"),
+                        const SizedBox(height: 12),
+                        ...month.map((e) => activityTile(e, cardColor)),
+                        const SizedBox(height: 20),
+                      ],
+                      if (earlier.isNotEmpty) ...[
+                        sectionTitle("Earlier"),
+                        const SizedBox(height: 12),
+                        ...earlier.map((e) => activityTile(e, cardColor)),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget sectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
     );
   }
 
@@ -177,6 +237,10 @@ class _ActivityScreenState extends State<ActivityScreen>
   }
 
   Widget activityTile(Map<String, dynamic> item, Color cardColor) {
+    final bool isOwe = item["type"] == "owe";
+    final Color color = isOwe ? Colors.red : Colors.green;
+    final date = DateTime.parse(item["created_at"] as String);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
@@ -188,8 +252,13 @@ class _ActivityScreenState extends State<ActivityScreen>
         children: [
           CircleAvatar(
             radius: 24,
-            backgroundColor: (item["color"] as Color).withValues(alpha: .12),
-            child: Icon(item["icon"] as IconData, color: item["color"] as Color),
+            backgroundColor: color.withValues(alpha: .12),
+            child: Icon(
+              isOwe
+                  ? Icons.arrow_downward_rounded
+                  : Icons.arrow_upward_rounded,
+              color: color,
+            ),
           ),
 
           const SizedBox(width: 14),
@@ -204,7 +273,7 @@ class _ActivityScreenState extends State<ActivityScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  item["subtitle"] as String,
+                  "Paid by ${item["paidBy"]}",
                   style: const TextStyle(color: Colors.grey, fontSize: 13),
                 ),
               ],
@@ -215,12 +284,16 @@ class _ActivityScreenState extends State<ActivityScreen>
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                item["amount"] as String,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                formatAmount(item["amount"]),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  color: color,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
-                item["date"] as String,
+                formatDate(date),
                 style: const TextStyle(color: Colors.grey, fontSize: 12),
               ),
             ],
