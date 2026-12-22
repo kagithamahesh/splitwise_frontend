@@ -178,11 +178,11 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         ),
         children: required
             ? const [
-                TextSpan(
-                  text: " *",
-                  style: TextStyle(color: Colors.red),
-                ),
-              ]
+          TextSpan(
+            text: " *",
+            style: TextStyle(color: Colors.red),
+          ),
+        ]
             : [],
       ),
     );
@@ -569,15 +569,15 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
                 child: isLoading
                     ? const CircularProgressIndicator(
-                        color: Colors.white,
-                      )
+                  color: Colors.white,
+                )
                     : const Text(
-                        "Save Expense",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                        ),
-                      ),
+                  "Save Expense",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
+                ),
               ),
             ),
 

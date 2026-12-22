@@ -75,6 +75,7 @@ class _GroupDetailsScreenState
       debugPrint(e.toString());
     }
   }
+
   Future<void> _shareInvite() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -112,6 +113,53 @@ class _GroupDetailsScreenState
     }
   }
 
+  Future<void> _deleteGroup() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Delete Group"),
+        content: const Text("This will delete the group and all its expenses."),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text("Delete", style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString("token") ?? "";
+
+      final response = await http.delete(
+        Uri.parse("${ApiConfig.baseUrl}/groups/${widget.groupId}"),
+        headers: {"Authorization": "Bearer $token"},
+      );
+
+      if (!mounted) return;
+
+      if (response.statusCode == 200) {
+        Navigator.pop(context, true);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(jsonDecode(response.body)["error"])),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Something went wrong.")),
+      );
+    }
+  }
+
   String fmt(dynamic v) {
     if (v == null) return '₹ 0';
     final n = (v as num).toDouble();
@@ -119,6 +167,7 @@ class _GroupDetailsScreenState
         ? '₹ ${n.toStringAsFixed(0)}'
         : '₹ ${n.toStringAsFixed(2)}';
   }
+
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
@@ -131,93 +180,81 @@ class _GroupDetailsScreenState
 
       bottomNavigationBar: SafeArea(
         child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
 
-        child: Row(
-          children: [
+          child: Row(
+            children: [
 
-            Expanded(
-              child: OutlinedButton.icon(
+              Expanded(
+                child: OutlinedButton.icon(
 
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  side: const BorderSide(
-                    color: Color(0xff044580),
-                  ),
-
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                    BorderRadius.circular(14),
-                  ),
-                ),
-
-                // onPressed: () {
-                //   Navigator.push(
-                //       context,
-                //       MaterialPageRoute(builder: (_) => AddExpenseScreen(groupId: widget.groupId, members: groupData?['members'],))
-                //   );
-                // },
-                onPressed: () async {
-
-                  final result = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => AddExpenseScreen(
-                        groupId: widget.groupId,
-                        members: groupData?['members'],
-                      ),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    side: const BorderSide(
+                      color: Color(0xff044580),
                     ),
-                  );
-
-                  if (result == true) {
-                    isUpdated = true;
-                    fetchGroupDetails();
-                  }
-                },
-                icon:
-                const Icon(Icons.receipt_long),
-
-                label:
-                const Text("Add Expense"),
-              ),
-            ),
-
-            const SizedBox(width: 12),
-
-            Expanded(
-              child: ElevatedButton.icon(
-
-                style: ElevatedButton.styleFrom(
-
-                  backgroundColor: const Color(0xff044580),
-
-                  foregroundColor: Colors.white,
-
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                    BorderRadius.circular(14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                      BorderRadius.circular(14),
+                    ),
                   ),
+
+                  onPressed: () async {
+
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => AddExpenseScreen(
+                          groupId: widget.groupId,
+                          members: groupData?['members'],
+                        ),
+                      ),
+                    );
+
+                    if (result == true) {
+                      isUpdated = true;
+                      fetchGroupDetails();
+                    }
+                  },
+                  icon:
+                  const Icon(Icons.receipt_long),
+
+                  label:
+                  const Text("Add Expense"),
                 ),
-
-                onPressed: () {
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => AddMemberScreen(groupId: widget.groupId, members: groupData!["members"]))
-                  );
-                },
-
-                icon:
-                const Icon(Icons.group_add),
-
-                label:
-                const Text("Add Member"),
               ),
-            ),
-          ],
-        ),
+
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: ElevatedButton.icon(
+
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xff044580),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                      BorderRadius.circular(14),
+                    ),
+                  ),
+
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => AddMemberScreen(groupId: widget.groupId, members: groupData!["members"]))
+                    );
+                  },
+
+                  icon:
+                  const Icon(Icons.group_add),
+
+                  label:
+                  const Text("Add Member"),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
 
@@ -238,6 +275,12 @@ class _GroupDetailsScreenState
             icon: const Icon(Icons.share_outlined),
             onPressed: _shareInvite,
           ),
+          if (groupData?['isCreator'] == true)
+            IconButton(
+              tooltip: "Delete group",
+              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              onPressed: _deleteGroup,
+            ),
         ],
       ),
 
@@ -261,10 +304,10 @@ class _GroupDetailsScreenState
             Row(
               children: [
 
-                CircleAvatar(
+                const CircleAvatar(
                   radius: 40,
-                  backgroundColor: const Color(0xffE3EEF9),
-                  child: const Icon(
+                  backgroundColor: Color(0xffE3EEF9),
+                  child: Icon(
                     Icons.group,
                     size: 40,
                     color: Color(0xff044580),
@@ -311,10 +354,8 @@ class _GroupDetailsScreenState
                 Expanded(
                   child: SummaryCard(
                     title: "Total\nExpense",
-
                     amount:
                     fmt(groupData?['totalExpense']),
-
                     amountColor:
                     Colors.deepPurple,
                   ),
@@ -325,10 +366,8 @@ class _GroupDetailsScreenState
                 Expanded(
                   child: SummaryCard(
                     title: "You\nOwe",
-
                     amount:
                     fmt(groupData?['youOwe']),
-
                     amountColor:
                     Colors.red,
                   ),
@@ -339,10 +378,8 @@ class _GroupDetailsScreenState
                 Expanded(
                   child: SummaryCard(
                     title: "You\nGet",
-
                     amount:
                     fmt(groupData?['youGet']),
-
                     amountColor:
                     Colors.green,
                   ),
@@ -355,7 +392,6 @@ class _GroupDetailsScreenState
             /// MEMBERS HEADER
             Text(
               "Members (${groupData?['members']?.length ?? 0})",
-
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -392,7 +428,6 @@ class _GroupDetailsScreenState
             /// EXPENSES HEADER
             const Text(
               "Recent Expenses",
-
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -417,36 +452,34 @@ class _GroupDetailsScreenState
                 final expense =
                 groupData!['expenses'][index];
 
-                return  InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () async {
+                return InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () async {
 
-                      final result = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ExpenseDetailsScreen(
-                            expenseId: expense["id"],  groupId: widget.groupId,
-                          ),
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ExpenseDetailsScreen(
+                          expenseId: expense["id"],
+                          groupId: widget.groupId,
                         ),
-                      );
+                      ),
+                    );
 
-                      if (result == true) {
-                        fetchGroupDetails();
-                      }
-                    },
-                    child: ExpenseTile(
-                  title:
-                  expense['title'] ?? "",
-
-                  paidBy:
-                  expense['paid_by'] ?? "",
-
-                  amount:
-                  "₹ ${expense['amount'] ?? 0}",
-
-                  date:
-                  expense['date'] ?? "",
-                    ),
+                    if (result == true) {
+                      fetchGroupDetails();
+                    }
+                  },
+                  child: ExpenseTile(
+                    title:
+                    expense['title'] ?? "",
+                    paidBy:
+                    expense['paidBy'] ?? "",
+                    amount:
+                    "₹ ${expense['amount'] ?? 0}",
+                    date:
+                    expense['date'] ?? "",
+                  ),
                 );
               },
             ),
@@ -494,7 +527,6 @@ class SummaryCard extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-
             style: const TextStyle(
               color: Colors.grey,
             ),
@@ -505,7 +537,6 @@ class SummaryCard extends StatelessWidget {
           Text(
             amount,
             textAlign: TextAlign.center,
-
             style: TextStyle(
               color: amountColor,
               fontWeight: FontWeight.bold,
@@ -536,14 +567,13 @@ class MemberTile extends StatelessWidget {
 
       contentPadding: EdgeInsets.zero,
 
-      leading: CircleAvatar(
-        backgroundColor: const Color(0xffE3EEF9),
-        child: const Icon(Icons.person, color: Color(0xff044580)),
+      leading: const CircleAvatar(
+        backgroundColor: Color(0xffE3EEF9),
+        child: Icon(Icons.person, color: Color(0xff044580)),
       ),
 
       title: Text(
         name,
-
         style: const TextStyle(
           fontWeight: FontWeight.w600,
         ),
@@ -589,7 +619,6 @@ class ExpenseTile extends StatelessWidget {
 
         leading: CircleAvatar(
           backgroundColor: Colors.green.shade100,
-
           child: const Icon(
             Icons.receipt,
             color: Colors.black,
@@ -598,7 +627,6 @@ class ExpenseTile extends StatelessWidget {
 
         title: Text(
           title,
-
           style: const TextStyle(
             fontWeight: FontWeight.w600,
           ),
@@ -616,7 +644,6 @@ class ExpenseTile extends StatelessWidget {
 
             Text(
               amount,
-
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
@@ -627,7 +654,6 @@ class ExpenseTile extends StatelessWidget {
 
             Text(
               date,
-
               style: const TextStyle(
                 color: Colors.grey,
                 fontSize: 12,

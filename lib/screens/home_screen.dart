@@ -81,6 +81,54 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // TOP NAVBAR
+  PreferredSizeWidget buildTopNav() {
+    return AppBar(
+      toolbarHeight: 80,
+      backgroundColor: const Color(0xffE3EEF9),
+      foregroundColor: Colors.white,
+      elevation: 4,
+      scrolledUnderElevation: 4,
+      shadowColor: Colors.black26,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
+      ),
+      leading: IconButton(
+        tooltip: "Profile",
+        icon: const Icon(Icons.person_rounded),
+        onPressed: () => setState(() => selectedIndex = 4),
+      ),
+      title: const Text(
+        "SplitWise",
+        style: TextStyle(fontWeight: FontWeight.bold),
+      ),
+      actions: [
+        IconButton(
+          tooltip: "AI Chat",
+          icon: const Icon(Icons.smart_toy_outlined),
+          onPressed: () => setState(() => selectedIndex = 2),
+        ),
+        IconButton(
+          tooltip: "Notifications",
+          icon: const Icon(Icons.notifications_none_rounded),
+          onPressed: () => showComingSoon("Notifications"),
+        ),
+        IconButton(
+          tooltip: "Scan QR",
+          icon: const Icon(Icons.qr_code_scanner_rounded),
+          onPressed: () => showComingSoon("Scan QR"),
+        ),
+        const SizedBox(width: 8),
+      ],
+    );
+  }
+
+  void showComingSoon(String feature) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("$feature coming soon")),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = [
@@ -102,9 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
           context: context,
           builder: (ctx) => AlertDialog(
             title: const Text("Exit App"),
-            content: const Text(
-              "Are you sure you want to exit the app?",
-            ),
+            content: const Text("Are you sure you want to exit the app?"),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
@@ -114,9 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () => Navigator.of(ctx).pop(true),
                 child: const Text(
                   "Exit",
-                  style: TextStyle(
-                    color: Colors.red,
-                  ),
+                  style: TextStyle(color: Colors.red),
                 ),
               ),
             ],
@@ -128,10 +172,9 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       },
       child: Scaffold(
+        appBar: selectedIndex == 0 ? buildTopNav() : null,
         body: isLoading
-            ? const Center(
-          child: CircularProgressIndicator(),
-        )
+            ? const Center(child: CircularProgressIndicator())
             : IndexedStack(
           index: selectedIndex,
           children: pages,
@@ -199,31 +242,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               const SizedBox(height: 8),
-
               const Text(
                 "Manage your shared expenses easily",
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 16,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 16),
               ),
-
               const SizedBox(height: 25),
 
-              // =========================================================
-              // STEP 1 - TOTAL BALANCE CARD
-              // =========================================================
+              // TOTAL BALANCE CARD
               Builder(
                 builder: (context) {
                   final totalBalance =
                   (homeData["totalBalance"] ?? 0).toDouble();
 
-                  final absoluteBalance = totalBalance.abs();
-
                   final formattedBalance =
-                      "$currencySymbol ${absoluteBalance.toStringAsFixed(0)}";
+                      "$currencySymbol ${totalBalance.abs().toStringAsFixed(0)}";
 
                   final balanceText = totalBalance > 0
                       ? "↑ You're owed $formattedBalance"
@@ -238,22 +271,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xff044580),
-                          Color(0xff0A5CA8),
-                        ],
+                        colors: [Color(0xff044580), Color(0xff0A5CA8)],
                       ),
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // HEADER
-                        Row(
-                          mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               "Total Balance",
                               style: TextStyle(
                                 color: Colors.white70,
@@ -261,17 +289,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.more_horiz,
                               color: Colors.white70,
                               size: 24,
                             ),
                           ],
                         ),
-
                         const SizedBox(height: 12),
-
-                        // BALANCE
                         Text(
                           formattedBalance,
                           style: const TextStyle(
@@ -280,10 +305,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-
                         const SizedBox(height: 10),
-
-                        // STATUS
                         Text(
                           balanceText,
                           style: const TextStyle(
@@ -297,19 +319,35 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
               ),
-
               const SizedBox(height: 18),
 
-              // =========================================================
-              // STEP 2 - YOU OWE / YOU GET
-              // =========================================================
+              // MONTHLY MONEY / FIXED DEPOSITS
+              Row(
+                children: [
+                  moneyBox(
+                    title: "Monthly Money",
+                    amount: "$currencySymbol 0",
+                    icon: Icons.calendar_month,
+                    cardColor: cardColor,
+                  ),
+                  const SizedBox(width: 15),
+                  moneyBox(
+                    title: "Fixed Deposits",
+                    amount: "$currencySymbol 0",
+                    icon: Icons.account_balance,
+                    cardColor: cardColor,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+
+              // YOU OWE / YOU GET
               Row(
                 children: [
                   Expanded(
                     child: balanceCard(
                       title: "You Owe",
-                      amount:
-                      "$currencySymbol ${homeData["youOwe"] ?? 0}",
+                      amount: "$currencySymbol ${homeData["youOwe"] ?? 0}",
                       color: Colors.red,
                       icon: Icons.arrow_downward_rounded,
                       cardColor: cardColor,
@@ -317,23 +355,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: "You Owe",
                         accentColor: Colors.red,
                         entries: (friends as List)
-                            .where(
-                              (f) => f["type"] == "you_owe",
-                        )
+                            .where((f) => f["type"] == "you_owe")
                             .toList(),
-                        emptyMessage:
-                        "You don't owe anyone right now 🎉",
+                        emptyMessage: "You don't owe anyone right now 🎉",
                       ),
                     ),
                   ),
-
                   const SizedBox(width: 15),
-
                   Expanded(
                     child: balanceCard(
                       title: "You Get",
-                      amount:
-                      "$currencySymbol ${homeData["youGet"] ?? 0}",
+                      amount: "$currencySymbol ${homeData["youGet"] ?? 0}",
                       color: Colors.green,
                       icon: Icons.arrow_upward_rounded,
                       cardColor: cardColor,
@@ -341,26 +373,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: "You Get",
                         accentColor: Colors.green,
                         entries: (friends as List)
-                            .where(
-                              (f) => f["type"] == "owes_you",
-                        )
+                            .where((f) => f["type"] == "owes_you")
                             .toList(),
-                        emptyMessage:
-                        "Nobody owes you anything right now.",
+                        emptyMessage: "Nobody owes you anything right now.",
                       ),
                     ),
                   ),
                 ],
               ),
-
               const SizedBox(height: 28),
 
-              // =========================================================
               // GROUP HEADER
-              // =========================================================
               Row(
-                mainAxisAlignment:
-                MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     "Groups",
@@ -375,12 +400,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 12),
 
-              // =========================================================
               // EMPTY GROUP STATE
-              // =========================================================
               if (groups.isEmpty)
                 Container(
                   width: double.infinity,
@@ -396,9 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         size: 70,
                         color: Colors.grey.shade400,
                       ),
-
                       const SizedBox(height: 15),
-
                       const Text(
                         "No Groups Yet",
                         style: TextStyle(
@@ -406,37 +426,27 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       const SizedBox(height: 8),
-
                       const Text(
                         "Create your first group and split expenses easily",
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.grey,
-                        ),
+                        style: TextStyle(color: Colors.grey),
                       ),
-
                       const SizedBox(height: 18),
-
                       SizedBox(
                         width: double.infinity,
                         height: 50,
                         child: ElevatedButton(
                           onPressed: goToCreateGroup,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                            const Color(0xff044580),
+                            backgroundColor: const Color(0xff044580),
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                              BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
                           child: const Text(
                             "Create Group",
-                            style: TextStyle(
-                              color: Colors.white,
-                            ),
+                            style: TextStyle(color: Colors.white),
                           ),
                         ),
                       ),
@@ -444,13 +454,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-              // =========================================================
-              // STEP 3 - GROUP LIST
-              // =========================================================
+              // GROUP LIST
               if (groups.isNotEmpty)
                 ...groups.map<Widget>((group) {
-                  final double balance =
-                  (group["balance"] ?? 0).toDouble();
+                  final double balance = (group["balance"] ?? 0).toDouble();
 
                   return GestureDetector(
                     onTap: () async {
@@ -472,7 +479,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: Icons.group_rounded,
                       title: group["name"] ?? "",
                       subtitle:
-                      "${group["members"] ?? 0} members",
+                      "${group["members"] ?? 0} ${group["members"] == 1 ? "member" : "members"}",
                       amount:
                       "$currencySymbol ${balance.abs().toStringAsFixed(0)}",
                       balance: balance,
@@ -486,41 +493,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }).toList(),
 
-              const SizedBox(height: 28),
-
-              // const Text(
-              //   "Friends",
-              //   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              // ),
-
-              // const SizedBox(height: 15),
-              //
-              // if (friends.isEmpty)
-              //   Container(
-              //     width: double.infinity,
-              //     padding: const EdgeInsets.all(18),
-              //     decoration: BoxDecoration(
-              //       color: cardColor,
-              //       borderRadius: BorderRadius.circular(20),
-              //     ),
-              //     child: const Text(
-              //       "No friends added yet",
-              //       style: TextStyle(color: Colors.grey),
-              //     ),
-              //   ),
-              //
-              // if (friends.isNotEmpty)
-              //   ...friends.map<Widget>((friend) {
-              //     return friendTile(
-              //       friend["type"] == "owes_you"
-              //           ? "${friend["name"]} owes you"
-              //           : "You owe ${friend["name"]}",
-              //       "$currencySymbol ${friend["amount"]}",
-              //       friend["type"] == "owes_you" ? Colors.green : Colors.red,
-              //     );
-              //   }).toList(),
-
-              const SizedBox(height: 90),
+              const SizedBox(height: 118),
             ],
           ),
         ),
@@ -528,9 +501,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // =========================================================
   // BALANCE BOTTOM SHEET
-  // =========================================================
   void _showBalanceSheet({
     required String title,
     required Color accentColor,
@@ -541,9 +512,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         final cardColor = Theme.of(ctx).cardColor;
@@ -556,7 +525,6 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (_, scrollController) => Column(
             children: [
               const SizedBox(height: 12),
-
               Container(
                 width: 40,
                 height: 4,
@@ -565,13 +533,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-
               const SizedBox(height: 16),
-
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: [
                     Container(
@@ -582,9 +546,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         shape: BoxShape.circle,
                       ),
                     ),
-
                     const SizedBox(width: 8),
-
                     Text(
                       title,
                       style: const TextStyle(
@@ -595,11 +557,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 12),
-
               const Divider(height: 1),
-
               Expanded(
                 child: entries.isEmpty
                     ? Center(
@@ -622,14 +581,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     vertical: 12,
                   ),
                   itemCount: entries.length,
-                  separatorBuilder:
-                      (context, index) =>
+                  separatorBuilder: (context, index) =>
                   const SizedBox(height: 8),
                   itemBuilder: (_, i) {
                     final entry = entries[i];
-
-                    final isOwedByThem =
-                        entry["type"] == "owes_you";
+                    final isOwedByThem = entry["type"] == "owes_you";
 
                     return Container(
                       padding: const EdgeInsets.symmetric(
@@ -638,30 +594,23 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: cardColor,
-                        borderRadius:
-                        BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         children: [
                           CircleAvatar(
-                            backgroundColor:
-                            const Color(0xffE3EEF9),
+                            backgroundColor: const Color(0xffE3EEF9),
                             child: Text(
-                              (entry["name"]
-                              as String? ??
-                                  "?")
+                              (entry["name"] as String? ?? "?")
                                   .substring(0, 1)
                                   .toUpperCase(),
                               style: const TextStyle(
                                 color: Color(0xff044580),
-                                fontWeight:
-                                FontWeight.bold,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
-
                           const SizedBox(width: 14),
-
                           Expanded(
                             child: Column(
                               crossAxisAlignment:
@@ -669,20 +618,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               children: [
                                 Text(
                                   entry["name"] ?? "",
-                                  style:
-                                  const TextStyle(
-                                    fontWeight:
-                                    FontWeight.w600,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
                                     fontSize: 15,
                                   ),
                                 ),
-
                                 Text(
-                                  isOwedByThem
-                                      ? "owes you"
-                                      : "you owe",
-                                  style:
-                                  const TextStyle(
+                                  isOwedByThem ? "owes you" : "you owe",
+                                  style: const TextStyle(
                                     color: Colors.grey,
                                     fontSize: 13,
                                   ),
@@ -690,7 +633,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             ),
                           ),
-
                           Text(
                             formatAmount(entry["amount"]),
                             style: TextStyle(
@@ -712,9 +654,62 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // =========================================================
-  // STEP 2 - BALANCE CARD
-  // =========================================================
+  // MONEY BOX
+  Widget moneyBox({
+    required String title,
+    required String amount,
+    required IconData icon,
+    required Color cardColor,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: const BoxDecoration(
+                    color: Color(0xffE3EEF9),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: const Color(0xff044580), size: 18),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              amount,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 24,
+                color: Color(0xff044580),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // BALANCE CARD
   Widget balanceCard({
     required String title,
     required String amount,
@@ -735,7 +730,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // HEADER
             Row(
               children: [
                 Container(
@@ -745,15 +739,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: color.withOpacity(0.10),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    icon,
-                    color: color,
-                    size: 18,
-                  ),
+                  child: Icon(icon, color: color, size: 18),
                 ),
-
                 const SizedBox(width: 8),
-
                 Expanded(
                   child: Text(
                     title,
@@ -763,7 +751,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-
                 const Icon(
                   Icons.chevron_right_rounded,
                   size: 20,
@@ -771,10 +758,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-
             const SizedBox(height: 16),
-
-            // AMOUNT
             Text(
               amount,
               style: TextStyle(
@@ -789,9 +773,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // =========================================================
-  // STEP 3 - GROUP TILE
-  // =========================================================
+  // GROUP TILE
   Widget groupTile({
     required IconData icon,
     required String title,
@@ -818,7 +800,6 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: [
-              // GROUP ICON
               Container(
                 width: 48,
                 height: 48,
@@ -826,20 +807,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: const Color(0xffE3EEF9),
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: Icon(
-                  icon,
-                  color: const Color(0xff044580),
-                  size: 25,
-                ),
+                child: Icon(icon, color: const Color(0xff044580), size: 25),
               ),
-
               const SizedBox(width: 14),
-
-              // GROUP INFORMATION
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
@@ -850,26 +823,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 4),
-
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 15,
-                      ),
+                      style: const TextStyle(color: Colors.grey, fontSize: 15),
                     ),
                   ],
                 ),
               ),
-
               const SizedBox(width: 10),
-
-              // BALANCE
               Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     amount,
@@ -879,9 +843,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-
                   const SizedBox(height: 3),
-
                   Text(
                     status,
                     style: TextStyle(
@@ -894,28 +856,18 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 16),
-
-          Divider(
-            height: 1,
-            color: Colors.grey.withOpacity(0.12),
-          ),
-
+          Divider(height: 1, color: Colors.grey.withOpacity(0.12)),
           const SizedBox(height: 12),
-
-          // BOTTOM SECTION
-          Row(
+          const Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.account_balance_wallet_outlined,
                 size: 18,
                 color: Colors.grey,
               ),
-
-              const SizedBox(width: 7),
-
-              const Expanded(
+              SizedBox(width: 7),
+              Expanded(
                 child: Text(
                   "Your balance",
                   style: TextStyle(
@@ -925,8 +877,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-
-              const Text(
+              Text(
                 "Tap to view group",
                 style: TextStyle(
                   color: Color(0xff044580),
@@ -934,10 +885,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-
-              const SizedBox(width: 3),
-
-              const Icon(
+              SizedBox(width: 3),
+              Icon(
                 Icons.arrow_forward_rounded,
                 size: 17,
                 color: Color(0xff044580),
@@ -949,80 +898,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // =========================================================
-  // FRIEND TILE
-  // =========================================================
-  Widget friendTile(
-      String name,
-      String status,
-      String amount,
-      Color color,
-      ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: ListTile(
-        contentPadding: EdgeInsets.zero,
-
-        // FRIEND ICON
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xffE3EEF9),
-          child: Icon(
-            Icons.person,
-            color: Color(0xff044580),
-          ),
-        ),
-
-        // FRIEND NAME
-        title: Text(
-          name,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 22,
-          ),
-        ),
-
-        // FRIEND STATUS
-        subtitle: Text(
-          status,
-          style: const TextStyle(
-            color: Colors.grey,
-            fontSize: 17,
-          ),
-        ),
-
-        // FRIEND AMOUNT
-        trailing: Text(
-          amount,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.bold,
-            fontSize: 24,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // =========================================================
   // FORMAT AMOUNT
-  // =========================================================
   String formatAmount(dynamic value) {
-    if (value == null) return '₹ 0';
+    if (value == null) return '$currencySymbol 0';
 
     final amount = (value as num).toDouble();
 
     if (amount == amount.truncateToDouble()) {
-      return '₹ ${amount.toStringAsFixed(0)}';
+      return '$currencySymbol ${amount.toStringAsFixed(0)}';
     }
 
-    return '₹ ${amount.toStringAsFixed(2)}';
+    return '$currencySymbol ${amount.toStringAsFixed(2)}';
   }
 }

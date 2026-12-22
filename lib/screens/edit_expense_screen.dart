@@ -43,26 +43,25 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
   @override
   void initState() {
     super.initState();
-      titleController.text = widget.expense["description"] ?? "";
+    titleController.text = widget.expense["description"] ?? "";
 
-      amountController.text =
-          widget.expense["amount"].toString();
+    amountController.text =
+        widget.expense["amount"].toString();
 
-      notesController.text =
-          widget.expense["notes"] ?? "";
+    notesController.text =
+        widget.expense["notes"] ?? "";
 
-      splitType =
-          widget.expense["split_type"] ?? "equal";
+    splitType =
+        widget.expense["split_type"] ?? "equal";
 
-      paidBy = widget.expense["PaidById"];
+    paidBy = widget.expense["PaidById"];
 
-      // selectedDate =
-      //     DateTime.parse(widget.expense["created_at"]);
+    // selectedDate =
+    //     DateTime.parse(widget.expense["created_at"]);
 
-      selectedMembers = (widget.expense["members"] as List)
-          .map<int>((e) => e["id"])
-          .toList();
-
+    selectedMembers = (widget.expense["members"] as List)
+        .map<int>((e) => e["id"])
+        .toList();
   }
 
   // =========================
@@ -255,7 +254,6 @@ class _EditExpenseScreenState extends State<EditExpenseScreen> {
                   hint: const Text("Select Member"),
 
                   items: widget.members.map((member) {
-
                     return DropdownMenuItem<int>(
                       value: member["id"],
                       child: Text(member["name"]),
