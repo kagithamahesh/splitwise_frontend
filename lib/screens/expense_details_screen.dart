@@ -41,12 +41,16 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
     }
 
     if (expense == null) {
-      return const Scaffold(
-        body: Center(child: Text("Expense not found")),
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text("Expense not found")),
       );
     }
 
-    final title = expense!["title"] as String? ?? "";
+    final title = (expense!["title"] ?? expense!["description"] ?? "Expense")
+        .toString();
+    final date = (expense!["date"] ?? "").toString();
+    final notes = (expense!["notes"] ?? "").toString();
     final cardColor = Theme.of(context).cardColor;
 
     return PopScope(
@@ -57,147 +61,122 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
       },
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: CustomScrollView(
-          slivers: [
-            // ── Collapsing app bar ────────────────────────────────────
-            SliverAppBar(
-              pinned: true,
-              expandedHeight: 220,
-              // No title here — the title lives inside FlexibleSpaceBar so it
-              // is automatically hidden while expanded and fades in on collapse.
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.edit),
-                  onPressed: () async {
-                    if (!mounted) return;
-                    final nav = Navigator.of(context);
-                    final result = await nav.push(
-                      MaterialPageRoute(
-                        builder: (_) => EditExpenseScreen(
-                          groupId: widget.groupId,
-                          expenseId: widget.expenseId,
-                          expense: expense!,
-                          members: expense?["members"],
-                        ),
-                      ),
-                    );
-                    if (result == true) {
-                      isUpdated = true;
-                      fetchExpense();
-                    }
-                    nav.pop(isUpdated);
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red),
-                  onPressed: _showDeleteDialog,
-                ),
-              ],
-              flexibleSpace: FlexibleSpaceBar(
-                // title fades in only when the bar collapses (built-in behaviour).
-                title: Text(
-                  title,
-                  style: Theme.of(context).appBarTheme.titleTextStyle,
-                ),
-                titlePadding: const EdgeInsetsDirectional.only(
-                  start: 16,
-                  bottom: 14,
-                ),
-                collapseMode: CollapseMode.pin,
-                background: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 56, 20, 12),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xff044580), Color(0xff6A5CFF)],
-                        ),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            "₹ ${expense!["amount"]}",
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 34,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            expense!["date"] ?? "",
-                            style: const TextStyle(color: Colors.white70),
-                          ),
-                        ],
-                      ),
+        appBar: AppBar(
+          title: Text(title),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.edit),
+              onPressed: () async {
+                final result = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => EditExpenseScreen(
+                      groupId: widget.groupId,
+                      expenseId: widget.expenseId,
+                      expense: expense!,
+                      members: expense?["members"],
                     ),
                   ),
+                );
+                if (result == true) {
+                  isUpdated = true;
+                  fetchExpense();
+                }
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete, color: Colors.red),
+              onPressed: _showDeleteDialog,
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xff044580), Color(0xff0A5CA8)],
                 ),
+                borderRadius: BorderRadius.circular(24),
               ),
-            ),
-
-            // ── Scrollable body ───────────────────────────────────────
-            SliverPadding(
-              padding: const EdgeInsets.all(20),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  const Text(
-                    "Paid By",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  _infoTile(
-                    Icons.person,
-                    "${expense!["paid_by"]} paid the full amount",
-                    cardColor,
-                  ),
-                  const SizedBox(height: 25),
-                  const Text(
-                    "Split Between",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  ...(expense!["members"] as List).map((member) {
-                    return _memberTile(
-                      member["name"],
-                      "₹ ${member["share"]}",
-                      Colors.deepPurple,
-                      cardColor,
-                    );
-                  }),
-                  const SizedBox(height: 25),
-                  const Text(
-                    "Notes",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: cardColor,
-                      borderRadius: BorderRadius.circular(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
                     ),
-                    child: Text(expense!["notes"] ?? ""),
                   ),
-                  const SizedBox(height: 30),
-                ]),
+                  const SizedBox(height: 12),
+                  Text(
+                    "₹ ${expense!["amount"]}",
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 34,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (date.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      date,
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                  ],
+                ],
               ),
             ),
+            const SizedBox(height: 25),
+            const Text(
+              "Paid By",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            _infoTile(
+              Icons.person,
+              "${expense!["paid_by"]} paid the full amount",
+              cardColor,
+            ),
+            const SizedBox(height: 25),
+            const Text(
+              "Split Between",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            ...(expense!["members"] as List).map((member) {
+              return _memberTile(
+                member["name"],
+                "₹ ${member["share"]}",
+                const Color(0xff044580),
+                cardColor,
+              );
+            }),
+            const SizedBox(height: 25),
+            const Text(
+              "Notes",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Text(notes.isEmpty ? "No notes" : notes),
+            ),
+            const SizedBox(height: 30),
           ],
         ),
       ),
@@ -269,6 +248,8 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
         },
       );
 
+      if (!mounted) return;
+
       if (response.statusCode == 200) {
         setState(() {
           expense = jsonDecode(response.body);
@@ -278,8 +259,9 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
         setState(() => isLoading = false);
       }
     } catch (e) {
-      setState(() => isLoading = false);
       debugPrint(e.toString());
+      if (!mounted) return;
+      setState(() => isLoading = false);
     }
   }
 

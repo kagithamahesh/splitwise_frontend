@@ -51,6 +51,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
       final data = jsonDecode(response.body);
 
+      if (!mounted) return;
+
       setState(() {
         isLoading = false;
       });
@@ -65,27 +67,30 @@ class _LoginScreenState extends State<LoginScreen> {
         await prefs.setString("name", user["name"] ?? "");
         await prefs.setString("email", user["email"] ?? "");
 
-          debugPrint(data.toString());
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data["message"] ?? "Login Success")),
+        debugPrint(data.toString());
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(data["message"] ?? "Login Success"),
+            duration: const Duration(seconds: 1),
+          ),
+        );
+        final code = widget.inviteCode;
+        if (code != null && code.isNotEmpty) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => JoinGroupScreen(inviteCode: code),
+            ),
           );
-          final code = widget.inviteCode;
-          if (code != null && code.isNotEmpty) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (_) => JoinGroupScreen(inviteCode: code),
-              ),
-            );
-          } else {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const HomeScreen(),
-              ),
-            );
-          }
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const HomeScreen(),
+            ),
+          );
+        }
       } else {
         final errorMessage =
         data["message"]?.toString().isNotEmpty == true
@@ -124,11 +129,11 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
+
       setState(() {
         isLoading = false;
       });
-
-      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -396,7 +401,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     "Forgot Password?",
                     style: TextStyle(
                       fontSize: 16,
-                      color: Color(0xff5A58A1),
+                      color: Color(0xff06477F),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -505,7 +510,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xff5A58A1),
+                      color: Color(0xff06477F),
                     ),
                   ),
 
@@ -514,7 +519,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xff5A58A1),
+                      color: Color(0xff06477F),
                     ),
                   ),
 

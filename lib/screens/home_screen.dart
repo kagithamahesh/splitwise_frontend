@@ -38,12 +38,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final currency = prefs.getString("currency") ?? "INR (₹)";
     final match = RegExp(r'\((.+)\)').firstMatch(currency);
 
+    if (!mounted) return;
     setState(() {
       currencySymbol = match != null ? match.group(1)! : "₹";
     });
   }
 
   Future<void> fetchHomeData() async {
+    Map<String, dynamic>? data;
+
     try {
       final prefs = await SharedPreferences.getInstance();
       String? token = prefs.getString("token");
@@ -57,13 +60,15 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
       if (response.statusCode == 200) {
-        homeData = jsonDecode(response.body);
+        data = jsonDecode(response.body);
       }
     } catch (e) {
       debugPrint(e.toString());
     }
 
+    if (!mounted) return;
     setState(() {
+      if (data != null) homeData = data;
       isLoading = false;
     });
   }
@@ -86,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return AppBar(
       toolbarHeight: 80,
       backgroundColor: const Color(0xffE3EEF9),
-      foregroundColor: Colors.white,
+      foregroundColor: const Color(0xff044580),
       elevation: 4,
       scrolledUnderElevation: 4,
       shadowColor: Colors.black26,
@@ -99,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onPressed: () => setState(() => selectedIndex = 4),
       ),
       title: const Text(
-        "SplitWise",
+        "Split Money",
         style: TextStyle(fontWeight: FontWeight.bold),
       ),
       actions: [
@@ -145,6 +150,11 @@ class _HomeScreenState extends State<HomeScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+
+        if (selectedIndex != 0) {
+          setState(() => selectedIndex = 0);
+          return;
+        }
 
         final shouldExit = await showDialog<bool>(
           context: context,
@@ -347,7 +357,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: balanceCard(
                       title: "You Owe",
-                      amount: "$currencySymbol ${homeData["youOwe"] ?? 0}",
+                      amount: formatAmount(homeData["youOwe"]),
                       color: Colors.red,
                       icon: Icons.arrow_downward_rounded,
                       cardColor: cardColor,
@@ -365,7 +375,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: balanceCard(
                       title: "You Get",
-                      amount: "$currencySymbol ${homeData["youGet"] ?? 0}",
+                      amount: formatAmount(homeData["youGet"]),
                       color: Colors.green,
                       icon: Icons.arrow_upward_rounded,
                       cardColor: cardColor,
@@ -491,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       cardColor: cardColor,
                     ),
                   );
-                }).toList(),
+                }),
 
               const SizedBox(height: 118),
             ],
@@ -601,9 +611,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           CircleAvatar(
                             backgroundColor: const Color(0xffE3EEF9),
                             child: Text(
-                              (entry["name"] as String? ?? "?")
-                                  .substring(0, 1)
-                                  .toUpperCase(),
+                              (() {
+                                final n = (entry["name"] as String?) ?? "";
+                                return n.isEmpty ? "?" : n[0].toUpperCase();
+                              })(),
                               style: const TextStyle(
                                 color: Color(0xff044580),
                                 fontWeight: FontWeight.bold,
@@ -736,7 +747,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.10),
+                    color: color.withValues(alpha: 0.10),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(icon, color: color, size: 18),
@@ -857,7 +868,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          Divider(height: 1, color: Colors.grey.withOpacity(0.12)),
+          Divider(height: 1, color: Colors.grey.withValues(alpha: 0.12)),
           const SizedBox(height: 12),
           const Row(
             children: [

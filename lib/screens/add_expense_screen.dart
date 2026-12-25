@@ -40,12 +40,21 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   String? titleError;
   String? amountError;
   String? paidByError;
+  String? membersError;
 
   @override
   void initState() {
     super.initState();
     selectedMembers =
         widget.members.map<int>((e) => e["id"] as int).toList();
+  }
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    amountController.dispose();
+    notesController.dispose();
+    super.dispose();
   }
 
   // =========================
@@ -72,7 +81,14 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
       paidByError = paidBy == null ? "Please select who paid" : null;
 
-      if (titleError != null || amountError != null || paidByError != null) {
+      membersError = selectedMembers.isEmpty
+          ? "Select at least one member"
+          : null;
+
+      if (titleError != null ||
+          amountError != null ||
+          paidByError != null ||
+          membersError != null) {
         valid = false;
       }
     });
@@ -91,7 +107,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       lastDate: DateTime(2030),
     );
 
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         selectedDate = picked;
       });
@@ -121,28 +137,29 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         },
         body: jsonEncode({
           "group_id": widget.groupId,
-          "description": titleController.text,
+          "description": titleController.text.trim(),
           "amount": double.parse(amountController.text),
           "paid_by": paidBy,
           "split_type": splitType,
           "members": selectedMembers,
-          "notes": notesController.text,
+          "notes": notesController.text.trim(),
           "date": selectedDate.toIso8601String(),
         }),
       );
 
       final data = jsonDecode(response.body);
 
+      if (!mounted) return;
+
       if (response.statusCode == 200 || response.statusCode == 201) {
-        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Expense Added Successfully"),
           ),
         );
         Navigator.pop(context, true);
+        return;
       } else {
-        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(data["error"] ?? "Failed"),
@@ -159,6 +176,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       );
     }
 
+    if (!mounted) return;
     setState(() {
       isLoading = false;
     });
@@ -171,10 +189,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     return RichText(
       text: TextSpan(
         text: label,
-        style: const TextStyle(
+        style: TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 14,
-          color: Colors.black,
+          color: Theme.of(context).textTheme.bodyMedium?.color,
         ),
         children: required
             ? const [
@@ -212,6 +230,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
       appBar: AppBar(
         title: const Text("Add Expense"),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
       ),
 
       body: SingleChildScrollView(
@@ -283,7 +304,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               decoration: InputDecoration(
                 hintText: "0.00",
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: Theme.of(context).cardColor,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
@@ -478,6 +499,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                         setState(() {
                           if (value == true) {
                             selectedMembers.add(member["id"]);
+                            membersError = null;
                           } else {
                             selectedMembers.remove(member["id"]);
                           }
@@ -488,6 +510,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 ),
               );
             }),
+
+            _errorText(membersError),
 
             const SizedBox(height: 20),
 

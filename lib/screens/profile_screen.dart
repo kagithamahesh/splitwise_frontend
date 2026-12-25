@@ -40,10 +40,12 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Future<void> loadProfile() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       name     = prefs.getString("name")  ?? "";
       email    = prefs.getString("email") ?? "";
       darkMode = prefs.getBool('darkMode') ?? false;
+      notifications = prefs.getBool('notifications') ?? true;
       isLoading = false;
     });
 
@@ -74,6 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (picked == null) return;
 
     final bytes = await picked.readAsBytes();
+    if (!mounted) return;
     setState(() {
       _pickedImageBytes = bytes;
       _isUploading = true;
@@ -161,6 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Future<void> _loadCurrency() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       currency = prefs.getString("currency") ?? "INR (₹)";
     });
@@ -203,13 +207,13 @@ class _ProfileScreenState extends State<ProfileScreen>
                     ),
                     child: _isUploading
                         ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                         : const Icon(Icons.edit, size: 14, color: Colors.white),
                   ),
                 ],
@@ -256,7 +260,11 @@ class _ProfileScreenState extends State<ProfileScreen>
               title: "Notifications",
               value: notifications,
               cardColor: cardColor,
-              onChanged: (val) => setState(() => notifications = val),
+              onChanged: (val) async {
+                setState(() => notifications = val);
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setBool('notifications', val);
+              },
             ),
 
             settingsTile(
@@ -287,7 +295,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(builder: (_) => const LoginScreen(inviteCode: '',)),
-                    (route) => false,
+                        (route) => false,
                   );
                 },
                 style: OutlinedButton.styleFrom(
@@ -348,6 +356,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Widget currencyTile({required Color cardColor, required bool isDark}) {
     return Container(
+      height: 56,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -377,6 +386,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             onChanged: (value) async {
               final prefs = await SharedPreferences.getInstance();
               await prefs.setString("currency", value!);
+              if (!mounted) return;
               setState(() {
                 currency = value;
               });
@@ -395,6 +405,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     required ValueChanged<bool> onChanged,
   }) {
     return Container(
+      height: 56,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(

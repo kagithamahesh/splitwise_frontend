@@ -39,7 +39,9 @@ class _AddMemberScreenState
   @override
   void initState() {
     super.initState();
-    groupMemberIds = widget.members.map<int>((e) => e["id"] as int).toList();
+    groupMemberIds = widget.members
+        .map<int>((e) => (e["id"] ?? e["user_id"]) as int)
+        .toList();
 
     fetchUsers();
     _fetchInviteLink();
@@ -100,6 +102,8 @@ class _AddMemberScreenState
       debugPrint("USERS STATUS: ${response.statusCode}");
       debugPrint("USERS: ${response.body}");
 
+      if (!mounted) return;
+
       if (response.statusCode == 200) {
         final List found = jsonDecode(response.body)["users"] ?? [];
         final Map<int, dynamic> usersById = {};
@@ -123,11 +127,11 @@ class _AddMemberScreenState
         });
       }
     } catch (e) {
+      debugPrint(e.toString());
+      if (!mounted) return;
       setState(() {
         isLoading = false;
       });
-
-      debugPrint(e.toString());
     }
   }
 
@@ -235,13 +239,11 @@ class _AddMemberScreenState
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -249,7 +251,6 @@ class _AddMemberScreenState
         title: const Text(
           "Add Member",
           style: TextStyle(
-            color: Colors.black,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -310,7 +311,7 @@ class _AddMemberScreenState
                 hintText: "Search by name or email",
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
-                fillColor: Colors.grey.shade100,
+                fillColor: Theme.of(context).cardColor,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -357,7 +358,7 @@ class _AddMemberScreenState
   /// ONE USER ROW WITH ADD / REMOVE BUTTON
   Widget buildUserRow(dynamic user) {
     final bool isMember = groupMemberIds.contains(user["id"]);
-    final Color color = isMember ? Colors.red : Colors.deepPurple;
+    final Color color = isMember ? Colors.red : const Color(0xff044580);
     final String name = user["name"];
 
     return Padding(
@@ -366,10 +367,13 @@ class _AddMemberScreenState
         children: [
           CircleAvatar(
             radius: 26,
-            backgroundColor: Colors.deepPurple.shade100,
+            backgroundColor: const Color(0xffE3EEF9),
             child: Text(
               name.isEmpty ? "?" : name[0].toUpperCase(),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Color(0xff044580),
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(width: 14),

@@ -24,6 +24,12 @@ class _FriendsScreenState extends State<FriendsScreen>
   String searchText = "";
 
   @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     super.build(context); // required by AutomaticKeepAliveClientMixin
     final filteredFriends = friends

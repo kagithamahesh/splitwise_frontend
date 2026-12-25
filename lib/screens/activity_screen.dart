@@ -101,7 +101,7 @@ class _ActivityScreenState extends State<ActivityScreen>
     final earlierItems = <ActivityItem>[];
 
     for (final item in filtered) {
-      final date = DateTime.parse(item["created_at"] as String);
+      final date = DateTime.parse(item["created_at"] as String).toLocal();
       if (date.isAfter(weekStart)) {
         weekItems.add(item);
       } else if (date.year == now.year && date.month == now.month) {
@@ -152,6 +152,7 @@ class _ActivityScreenState extends State<ActivityScreen>
                   onRefresh: fetchActivity,
                   child: filtered.isEmpty
                       ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     children: const [
                       SizedBox(height: 80),
                       Center(
@@ -163,6 +164,7 @@ class _ActivityScreenState extends State<ActivityScreen>
                     ],
                   )
                       : ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     children: [
                       if (weekItems.isNotEmpty) ...[
                         _sectionTitle("This Week"),
@@ -211,7 +213,7 @@ class _ActivityScreenState extends State<ActivityScreen>
       child: GestureDetector(
         onTap: () => setState(() => selectedTab = index),
         child: Container(
-          margin: const EdgeInsets.only(right: 8),
+          margin: EdgeInsets.only(right: index == 2 ? 0 : 8),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             color: selected
@@ -239,7 +241,7 @@ class _ActivityScreenState extends State<ActivityScreen>
   Widget _activityTile(ActivityItem item, Color cardColor) {
     final bool isOwe = item["type"] == "owe";
     final Color color = isOwe ? Colors.red : Colors.green;
-    final date = DateTime.parse(item["created_at"] as String);
+    final date = DateTime.parse(item["created_at"] as String).toLocal();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),

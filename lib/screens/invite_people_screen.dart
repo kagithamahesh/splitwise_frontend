@@ -27,6 +27,7 @@ class InvitePeopleScreen extends StatelessWidget {
             // Rounded container so the link sits inside the card style
             // used across the rest of the app.
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.symmetric(
                 horizontal: 14,
                 vertical: 12,
